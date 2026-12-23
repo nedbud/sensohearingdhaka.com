@@ -21,6 +21,7 @@
  * a 109-item list, and `generateStaticParams` needs them before any of this
  * exists.
  */
+import { hoursText } from "@/lib/hours";
 import type { Lang } from "@/lib/i18n";
 import { getClinic, type Clinic } from "@/routes/clinic";
 import { getDict, type Dict } from "@/routes/dict";
@@ -61,5 +62,23 @@ export async function getSite(lang: Lang): Promise<Site> {
     getCopy(),
   ]);
 
-  return { lang, clinic, d, details, slides, photos, copy };
+  return { lang, clinic, d: withHours(lang, clinic, d), details, slides, photos, copy };
+}
+
+/**
+ * Every line that spells out the opening hours, written from the record.
+ *
+ * Laid over the dictionary here, once, so the footer, the visit section, the
+ * About page and every device page read them like any other line. The panel
+ * does not offer these keys on its Site words screen.
+ */
+function withHours(lang: Lang, clinic: Clinic, d: Dict): Dict {
+  const said = hoursText(clinic.hours, lang);
+
+  return {
+    ...d,
+    strip: { ...d.strip, openNote: said.until },
+    visit: { ...d.visit, hours: said.sentence },
+    footer: { ...d.footer, hoursValue: said.open, closedFriday: said.closed },
+  } as Dict;
 }

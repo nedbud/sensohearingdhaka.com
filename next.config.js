@@ -48,6 +48,8 @@ const nextConfig = {
 
   experimental: {
     serverActions: true,
+    // Every page hears about a save, not only the first one opened.
+    incrementalCacheHandlerPath: require.resolve("./cache-handler.js"),
   },
   images: {
     // The CMS refuses some requests from the image optimiser (403 on

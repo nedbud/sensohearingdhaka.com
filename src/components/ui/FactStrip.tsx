@@ -60,7 +60,9 @@ export default function FactStrip({
     {
       label: state.isOpen ? d.strip.openNow : d.strip.closedNow,
       value: openValue,
-      note: d.strip.openNote,
+      // "till" belongs under a closing time. Shut, the figure above is when it
+      // next opens, and "10 AM tomorrow, till" said the opposite of that.
+      note: state.isOpen ? d.strip.openNote : d.footer.closedFriday,
       dot: state.isOpen,
       status: true,
     },
