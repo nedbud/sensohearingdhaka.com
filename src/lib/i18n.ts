@@ -784,23 +784,35 @@ export function fill(template: string, values: Record<string, string | number>):
 
 /** Bangla has no AM/PM — the day-period word carries the meaning. */
 export function clockLabel(hour: number, lang: Lang) {
-  const display = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
-  if (lang === "en") return `${display} ${hour < 12 ? "AM" : "PM"}`;
+  // 19.5 is half past seven, and 24 is midnight rather than noon.
+  const whole = Math.floor(hour) % 24;
+  const minutes = Math.round((hour - Math.floor(hour)) * 60);
+  const display = whole > 12 ? whole - 12 : whole === 0 ? 12 : whole;
+  if (lang === "en") {
+    const past = minutes ? `:${String(minutes).padStart(2, "0")}` : "";
+    return `${display}${past} ${whole < 12 ? "AM" : "PM"}`;
+  }
   const part =
-    hour < 6
+    whole < 6
       ? "রাত"
-      : hour < 12
+      : whole < 12
       ? "সকাল"
-      : hour < 16
+      : whole < 16
       ? "দুপুর"
-      : hour < 18
+      : whole < 18
       ? "বিকেল"
-      : hour < 19
+      : whole < 19
       ? "সন্ধ্যা"
       : "রাত";
   const BN = "০১২৩৪৫৬৭৮৯";
-  const bn = String(display).replace(/\d/g, (d) => BN[+d]);
-  return `${part} ${bn}টা`;
+  const bn = (n: number) => String(n).replace(/\d/g, (d) => BN[+d]);
+  // সাড়ে ১টা and সাড়ে ২টা are not said; those two are দেড়টা and আড়াইটা.
+  if (minutes === 30) {
+    if (display === 1) return `${part} দেড়টা`;
+    if (display === 2) return `${part} আড়াইটা`;
+    return `${part} সাড়ে ${bn(display)}টা`;
+  }
+  return `${part} ${bn(display)}টা${minutes ? ` ${bn(minutes)} মিনিট` : ""}`;
 }
 
 export const DAY_NAMES = {

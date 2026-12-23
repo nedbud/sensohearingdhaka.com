@@ -26,7 +26,12 @@ const DAY_OF_WEEK = [
   "Thursday", "Friday", "Saturday",
 ] as const;
 
-const atHour = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
+/** 19.5 as "19:30". Midnight is written 23:59 — schema.org has no 24:00. */
+const atHour = (hour: number) => {
+  if (hour >= 24) return "23:59";
+  const minutes = Math.round((hour % 1) * 60);
+  return `${String(Math.floor(hour)).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+};
 
 /**
  * One specification per distinct span, with the days that share it grouped.

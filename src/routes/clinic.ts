@@ -37,7 +37,7 @@ interface CompanyApi {
   whatsapp?: string | null;
   whatsapp_alt?: string | null;
   email?: string | null;
-  social?: { facebook?: string; youtube?: string; instagram?: string };
+  social?: { facebook?: string | null; youtube?: string | null; instagram?: string | null };
   hours?: Record<string, [number, number] | null> | null;
   promises?: Record<string, number | null>;
   established_year?: number | null;
@@ -93,13 +93,36 @@ export type Clinic = Widen<typeof SITE>;
  */
 const baseClinic = (): Clinic => JSON.parse(JSON.stringify(SITE)) as Clinic;
 
+/**
+ * Main, second, landline — each from the CMS if it has one, else ours.
+ *
+ * By place rather than by whole list. The panel sends an empty place for a
+ * number nobody has typed there, and taking its list whole would drop the
+ * landline from the footer because somebody only filled in the first two.
+ *
+ * A number is never listed twice: somebody who makes the second mobile the
+ * main one has moved it, not added it.
+ */
+function phoneList(fromCms: NonNullable<CompanyApi["phones"]>) {
+  const local = (n: string) => n.replace("+88", "");
+  const printed = [SITE.phoneDisplay, SITE.phoneDisplay2];
+
+  return SITE.phones
+    .map((ours, i) => {
+      const theirs = fromCms[i];
+      return theirs?.number
+        ? { number: theirs.number, display: theirs.display || local(theirs.number) }
+        : { number: ours as string, display: printed[i] ?? local(ours) };
+    })
+    .filter((p, i, all) => all.findIndex((other) => other.number === p.number) === i);
+}
+
 export async function getClinic(): Promise<Clinic> {
   const base = baseClinic();
   const c = await getData<CompanyApi>("/api/senso/company", CACHE.EDITED);
   if (!c) return base;
 
-  const phones = (c.phones ?? []).filter((p) => p.number);
-  const numbers = phones.map((p) => p.number as string);
+  const phones = phoneList(c.phones ?? []);
 
   return {
     ...base,
@@ -124,9 +147,9 @@ export async function getClinic(): Promise<Clinic> {
         : SITE.address.geo,
     },
 
-    // The first number is the one the call button dials, so an empty list has
-    // to fall through rather than produce a tel: link to nothing.
-    phones: numbers.length ? numbers : base.phones,
+    // The first number is the one the call button dials. The list is never
+    // empty: with nothing from the CMS it is the compiled three.
+    phones: phones.map((p) => p.number),
     phoneDisplay: pick(phones[0]?.display, SITE.phoneDisplay),
     phoneDisplay2: pick(phones[1]?.display, SITE.phoneDisplay2),
     whatsapp: pick(c.whatsapp, SITE.whatsapp),

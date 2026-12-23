@@ -2,12 +2,10 @@
  * Everything factual about the business, as supplied by Senso on the
  * information form (returned 31 Aug 2026). Nothing here is guessed.
  *
- * This file is the source for the contact facts, not the CMS. That was once
- * because the old CMS's company-settings endpoint returned seeder rubbish
- * (phone "01234567", address "Recusandae Et dolor"); NedCMS answers that
- * endpoint from the Business global now, so the reason has expired and the
- * values should move to the panel — see `getContact` in routes/company.ts
- * for what that still needs. Until then a number change is a deploy.
+ * This file is the floor, not the source. Everything here that a page prints
+ * — phones, address, hours, fees, warranty, hospitals — comes from the
+ * panel's Business screen, laid over these values in routes/clinic.ts. What
+ * is written here shows only where that screen is blank or unreachable.
  *
  * STILL MISSING from the form — ask before launch:
  *   - email address (left blank; the old site used info@sensohearingdhaka.com)

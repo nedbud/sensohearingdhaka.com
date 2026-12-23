@@ -241,7 +241,7 @@ export default async function AboutView({ lang }: { lang: Lang }) {
             {bn ? clinic.address.floorNoteBn : clinic.address.floorNote}
           </p>
           <p className="mt-3 text-base text-ink-2">
-            {d.footer.hoursValue}. {d.footer.closedFriday}
+            {[d.footer.hoursValue, d.footer.closedFriday].filter(Boolean).join(". ")}
           </p>
 
           <div className="mt-6 grid gap-2.5 sm:grid-cols-2">

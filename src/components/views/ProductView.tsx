@@ -762,9 +762,9 @@ export default function ProductView({
                 {cityLine(clinic.address, lang)}
               </p>
               <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-                {T("business.hours.open", "শনি – বৃহস্পতি: সকাল ১০টা – রাত ৮টা", "Saturday to Thursday, 10am to 8pm")}
+                {d.footer.hoursValue}
                 <br />
-                {T("business.hours.closed", "শুক্রবার বন্ধ", "Closed on Friday")}
+                {d.footer.closedFriday}
               </p>
               <Link
                 href={clinic.address.mapsUrl}
